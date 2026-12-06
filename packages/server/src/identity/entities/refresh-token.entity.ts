@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { hash, randomBytes } from 'node:crypto';
 import type { RefreshToken } from '../../generated/prisma/client.js';
 
 export const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -43,7 +43,7 @@ export class RefreshTokenEntity {
 
   /** SHA-256 is enough here because the token is high-entropy and random. */
   static hash(plainToken: string): string {
-    return createHash('sha256').update(plainToken).digest('hex');
+    return hash('sha256', plainToken);
   }
 
   isUsable(now: Date): boolean {
