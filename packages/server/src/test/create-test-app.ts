@@ -1,9 +1,4 @@
-import {
-  INestApplication,
-  Provider,
-  Type,
-  ValidationPipe,
-} from '@nestjs/common';
+import { INestApplication, Provider, Type } from '@nestjs/common';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { createHash, randomBytes } from 'node:crypto';
@@ -14,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { ApiKeyGuard } from '../services/api-key.guard.js';
 import { ApiKeyRepository } from '../services/api-key.repository.js';
 import { RolesGuard } from '../services/roles.guard.js';
+import { createValidationPipe } from '../validation.js';
 
 const JWT_SECRET = 'test-secret';
 
@@ -34,7 +30,7 @@ export interface TestApp {
 
 /**
  * Boots the given controllers over HTTP with the real guards and the same
- * global ValidationPipe as main.ts. Domain services are supplied as mocks.
+ * global validation pipe as main.ts. Domain services are supplied as mocks.
  */
 export async function createTestApp(options: {
   controllers: Type<unknown>[];
@@ -58,13 +54,7 @@ export async function createTestApp(options: {
   }).compile();
 
   const app = moduleRef.createNestApplication();
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
+  app.useGlobalPipes(createValidationPipe());
   await app.init();
 
   const jwt = moduleRef.get(JwtService);
